@@ -2,7 +2,9 @@
 
 Cette page permet d'installer l'application Android du **Planning équipe** sur un téléphone ou une tablette Android.
 
-L'application affiche le planning en ligne (https://planningleger.web.app) : vos données restent sur le serveur, pas sur le téléphone.
+L'application affiche le planning en ligne (https://planningleger.web.app) : vos données restent sur le serveur, pas sur le téléphone. Elle propose aussi un **widget « Ma semaine »** pour l'écran d'accueil.
+
+Cette application demande Android 10 ou plus récent.
 
 ## Télécharger
 
@@ -25,9 +27,17 @@ Toutes les versions et leurs notes : [page des versions](https://github.com/Suri
 - Un e-mail de validation vous est envoyé : ouvrez le lien qu'il contient (regardez aussi les courriers indésirables).
 - Revenez dans l'application : votre planning s'affiche.
 
+## Ajouter le widget « Ma semaine »
+
+1. Restez appuyé sur un espace vide de l'écran d'accueil, puis touchez « Widgets ».
+2. Cherchez « Planning » et déposez « Ma semaine » sur l'écran.
+3. Ouvrez l'application une fois : le widget affiche alors votre planning de la semaine en cours, avec les astreintes (☎) et le jour du jour repéré par ▸.
+
+Le widget se met à jour à chaque ouverture de l'application. Si vous n'ouvrez pas l'application de la semaine, il vous invite à l'ouvrir. Toucher le widget ouvre l'application.
+
 ## Mettre à jour
 
-Téléchargez la nouvelle version de la même façon et installez-la par-dessus l'ancienne : il n'y a rien à désinstaller. Le contenu du planning se met à jour tout seul ; une nouvelle version de l'application n'est nécessaire qu'occasionnellement.
+L'application vous propose elle-même la mise à jour quand une nouvelle version est publiée : touchez « Télécharger », puis ouvrez le fichier téléchargé et touchez « Installer ». Vous pouvez aussi télécharger la dernière version avec le lien ci-dessus. Il n'y a rien à désinstaller : vos réglages et votre connexion sont conservés.
 
 ## iPhone et iPad
 
@@ -56,6 +66,6 @@ Chaque version publie son empreinte SHA-256 dans ses notes. Pour la comparer ave
 |---|---|
 | Identifiant de l'application | `app.web.planningleger.twa` |
 | Site | https://planningleger.web.app |
-| Type | Application web installable (Trusted Web Activity) |
+| Type | Application Android qui affiche le site, avec widget et export de fichiers |
 
 Pour toute question, contactez votre responsable de site.

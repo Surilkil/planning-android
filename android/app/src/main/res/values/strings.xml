@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Planning</string>
+    <string name="widget_label">Ma semaine</string>
+    <string name="widget_description">Votre planning de la semaine en un coup d’œil.</string>
+    <string name="widget_empty">Ouvrez l’application pour afficher votre planning.</string>
+    <string name="widget_updated">Mis à jour :</string>
+</resources>

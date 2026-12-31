@@ -1,24 +1,27 @@
 # Publier une nouvelle version de l'APK (administrateur)
 
-L'APK n'est jamais déposé dans le dépôt : il est ajouté à une « Release », ce qui donne un lien de téléchargement stable.
+L'APK est construit et publié automatiquement par GitHub : il suffit de créer une « étiquette » de version. Le code de l'application est dans le dossier `android/`.
 
-## Avant de publier
+## Une seule fois : ajouter les 4 secrets de signature
 
-- Le fichier doit s'appeler exactement `Planning.apk`, avec le même nom à chaque version. Sinon le lien « dernière version » ne fonctionne plus.
-- Il doit être signé avec la même clé que les versions précédentes, sinon Android refuse la mise à jour par-dessus l'ancienne.
-- Ne déposez jamais ici `signing.keystore`, `signing-key-info.txt` ni un fichier `.aab`.
-- Calculez l'empreinte du fichier pour la mettre dans les notes : `Get-FileHash .\Planning.apk -Algorithm SHA256` (Windows PowerShell) ou `sha256sum Planning.apk` (Linux).
+L'application doit être signée avec la même clé que l'APK 1.0.0, sinon Android refuse la mise à jour par-dessus l'ancienne version.
 
-## Publier
+1. Sur https://github.com/Surilkil/planning-android, ouvrez « Settings », puis « Secrets and variables », puis « Actions ».
+2. Cliquez « New repository secret » et créez ces 4 secrets :
+   - `ANDROID_KEYSTORE_BASE64` : le fichier de clé (`signing.keystore`) encodé en texte. Dans PowerShell : `[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\chemin\signing.keystore")) | Set-Clipboard`, puis collez.
+   - `ANDROID_KEYSTORE_PASSWORD` : mot de passe du fichier de clé.
+   - `ANDROID_KEY_ALIAS` : alias de la clé.
+   - `ANDROID_KEY_PASSWORD` : mot de passe de la clé.
+3. Ces valeurs se trouvent dans `signing-key-info.txt`. Ne les déposez jamais dans le dépôt et ne les transmettez à personne.
 
-1. Sur https://github.com/Surilkil/planning-android, ouvrez « Releases » puis « Create a new release » (ou « Draft a new release »).
-2. « Choose a tag » : tapez la version, par exemple `v1.0.0`, puis « Create new tag ».
-3. Titre : par exemple « Version 1.0.0 ».
-4. Description : date, ce qui change, et l'empreinte SHA-256 du fichier.
-5. Glissez `Planning.apk` dans la zone « Attach binaries by dropping them here ».
-6. Cochez « Set as the latest release », puis « Publish release ».
+## Publier une version
+
+1. Ouvrez « Actions », puis « Construire et publier l'APK », puis « Run workflow ».
+2. Tapez la version, par exemple `v1.1.0`, et lancez. (Un `git tag v1.1.0` poussé sur GitHub fait la même chose.)
+3. Attendez environ 5 minutes. Le flux crée la Release, y joint `Planning.apk` et écrit son empreinte SHA-256 dans les notes.
+4. Les téléphones équipés d'une version plus ancienne proposent la mise à jour à leur prochain lancement.
 
 ## Vérifier
 
 - Ouvrez `https://github.com/Surilkil/planning-android/releases/latest/download/Planning.apk` : le téléchargement doit démarrer.
-- Installez le fichier sur un téléphone.
+- Installez le fichier sur un téléphone, ouvrez l'application, puis ajoutez le widget « Ma semaine ».
