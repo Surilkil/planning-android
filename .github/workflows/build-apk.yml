@@ -29,8 +29,14 @@ jobs:
 
       - name: Calculer la version
         id: v
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
         run: |
-          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          TAG="${INPUT_TAG:-$GITHUB_REF_NAME}"
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version « $TAG » invalide : tapez par exemple v1.1.0 (la lettre v, puis 3 nombres séparés par des points)."
+            exit 1
+          fi
           VER="${TAG#v}"
           IFS=. read -r MA MI PA <<< "$VER"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
@@ -40,12 +46,24 @@ jobs:
       - name: Préparer la clé de signature
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -z "$KS" ]; then
-            echo "::error::Secret ANDROID_KEYSTORE_BASE64 absent : ajoutez les 4 secrets de signature (voir PUBLIER.md)."
+          [ -n "$KS" ] || { echo "::error::Secret ANDROID_KEYSTORE_BASE64 vide ou absent."; exit 1; }
+          [ -n "$KS_PASS" ] || { echo "::error::Secret ANDROID_KEYSTORE_PASSWORD vide ou absent."; exit 1; }
+          [ -n "$KS_ALIAS" ] || { echo "::error::Secret ANDROID_KEY_ALIAS vide ou absent."; exit 1; }
+          [ -n "$KEY_PASS" ] || { echo "::error::Secret ANDROID_KEY_PASSWORD vide ou absent."; exit 1; }
+          F="$RUNNER_TEMP/release.keystore"
+          printf '%s' "$KS" | tr -d ' \r\n\t' | base64 -d > "$F" 2>/dev/null || { echo "::error::ANDROID_KEYSTORE_BASE64 n'est pas du base64 valide : recréez ce secret avec la commande de PUBLIER.md."; exit 1; }
+          keytool -list -keystore "$F" -storepass "$KS_PASS" > "$RUNNER_TEMP/ks.txt" 2>&1 || { echo "::error::Fichier de clé illisible, ou mot de passe ANDROID_KEYSTORE_PASSWORD incorrect."; exit 1; }
+          if ! keytool -list -keystore "$F" -storepass "$KS_PASS" -alias "$KS_ALIAS" > "$RUNNER_TEMP/alias.txt" 2>&1; then
+            echo "::error::Alias ANDROID_KEY_ALIAS introuvable dans le fichier de clé. Alias présents :"
+            grep -E 'PrivateKeyEntry|trustedCertEntry' "$RUNNER_TEMP/ks.txt" || true
             exit 1
           fi
-          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "Clé lue correctement. Empreinte du certificat (à comparer avec l'APK 1.0.0) :"
+          grep -i 'SHA-256\|SHA256' "$RUNNER_TEMP/alias.txt" || true
 
       - name: Compiler l'APK signé
         working-directory: android
