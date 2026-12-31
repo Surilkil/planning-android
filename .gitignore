@@ -1,0 +1,16 @@
+# L'APK se publie dans les Releases, jamais dans le dépôt
+*.apk
+*.aab
+
+# Clés et secrets : ne jamais ajouter
+*.keystore
+*.jks
+*.pem
+*.p12
+*.pfx
+*.key
+signing-key-info.txt
+*serviceAccount*.json
+*firebase-adminsdk*.json
+.env
+.env.*
