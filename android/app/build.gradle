@@ -2,8 +2,8 @@ plugins {
     id 'com.android.application'
 }
 
-def versionNameProp = (project.findProperty('appVersionName') ?: '1.1.0').toString()
-def versionCodeProp = (project.findProperty('appVersionCode') ?: '10100').toString().toInteger()
+def versionNameProp = (project.findProperty('appVersionName') ?: '1.2.0').toString()
+def versionCodeProp = (project.findProperty('appVersionCode') ?: '10200').toString().toInteger()
 def keystorePath = System.getenv('ANDROID_KEYSTORE_FILE')
 
 android {

@@ -13,15 +13,23 @@ import android.widget.RemoteViews;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.text.DateFormat;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.util.Date;
+import java.time.temporal.TemporalAdjusters;
+import java.util.HashMap;
+import java.util.Map;
 
-/** Widget « Ma semaine » : affiche le planning de l'utilisateur connecté pour la semaine en cours. */
+/** Widget « Ma semaine » : une ligne de 7 blocs (lundi à dimanche) colorés selon le type de journée. */
 public class WeekWidgetProvider extends AppWidgetProvider {
-    private static final int[] ROW = {R.id.row0, R.id.row1, R.id.row2, R.id.row3, R.id.row4, R.id.row5, R.id.row6};
-    private static final int[] DAY = {R.id.day0, R.id.day1, R.id.day2, R.id.day3, R.id.day4, R.id.day5, R.id.day6};
-    private static final int[] TXT = {R.id.txt0, R.id.txt1, R.id.txt2, R.id.txt3, R.id.txt4, R.id.txt5, R.id.txt6};
+    private static final int ACCENT = 0xFF1A73E8;
+    private static final int NEUTRAL = 0xFFE3E5E8;
+    private static final String[] NAMES = {"LUN", "MAR", "MER", "JEU", "VEN", "SAM", "DIM"};
+    private static final int[] BLOCK = {R.id.b0, R.id.b1, R.id.b2, R.id.b3, R.id.b4, R.id.b5, R.id.b6};
+    private static final int[] BORDER = {R.id.bd0, R.id.bd1, R.id.bd2, R.id.bd3, R.id.bd4, R.id.bd5, R.id.bd6};
+    private static final int[] FILL = {R.id.bg0, R.id.bg1, R.id.bg2, R.id.bg3, R.id.bg4, R.id.bg5, R.id.bg6};
+    private static final int[] DAYNAME = {R.id.dn0, R.id.dn1, R.id.dn2, R.id.dn3, R.id.dn4, R.id.dn5, R.id.dn6};
+    private static final int[] DAYNUM = {R.id.dd0, R.id.dd1, R.id.dd2, R.id.dd3, R.id.dd4, R.id.dd5, R.id.dd6};
+    private static final int[] TYPE = {R.id.ty0, R.id.ty1, R.id.ty2, R.id.ty3, R.id.ty4, R.id.ty5, R.id.ty6};
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
@@ -56,6 +64,27 @@ public class WeekWidgetProvider extends AppWidgetProvider {
         }
     }
 
+    /** Journée travaillée : couleur du statut assombrie pour la distinguer des jours non travaillés. */
+    private static int deepen(int c) {
+        int r = (int) (Color.red(c) * 0.78f);
+        int g = (int) (Color.green(c) * 0.78f);
+        int b = (int) (Color.blue(c) * 0.78f);
+        return Color.rgb(r, g, b);
+    }
+
+    private static String typeLabel(String kind) {
+        switch (kind) {
+            case "present":
+                return "Présent";
+            case "courte":
+                return "Courte";
+            case "longue":
+                return "Longue";
+            default:
+                return "";
+        }
+    }
+
     private static RemoteViews build(Context c) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_week);
         Intent open = new Intent(c, MainActivity.class);
@@ -64,48 +93,51 @@ public class WeekWidgetProvider extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.widget_root, pi);
 
         JSONObject p = WeekStore.current(c);
-        for (int i = 0; i < 7; i++) {
-            v.setViewVisibility(ROW[i], View.GONE);
-        }
         if (p == null) {
-            v.setTextViewText(R.id.w_title, c.getString(R.string.widget_label));
-            v.setTextViewText(R.id.w_sub, c.getString(R.string.widget_empty));
-            v.setTextViewText(R.id.w_foot, "");
+            v.setViewVisibility(R.id.blocks, View.GONE);
+            v.setViewVisibility(R.id.w_empty, View.VISIBLE);
             return v;
         }
+        v.setViewVisibility(R.id.blocks, View.VISIBLE);
+        v.setViewVisibility(R.id.w_empty, View.GONE);
 
-        String today = LocalDate.now().toString();
-        String site = p.optString("site", "");
-        String user = p.optString("user", "");
-        v.setTextViewText(R.id.w_title, c.getString(R.string.widget_label) + (site.isEmpty() ? "" : " · " + site));
-        v.setTextViewText(R.id.w_sub, user);
-
+        Map<String, JSONObject> byDate = new HashMap<>();
         JSONArray days = p.optJSONArray("days");
-        int n = days == null ? 0 : Math.min(days.length(), 7);
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; days != null && i < days.length(); i++) {
             JSONObject d = days.optJSONObject(i);
-            if (d == null) {
-                continue;
+            if (d != null) {
+                byDate.put(d.optString("d"), d);
             }
-            boolean isToday = today.equals(d.optString("d"));
-            String text = d.optString("t", "");
-            String astr = d.optString("a", "");
-            if (!astr.isEmpty()) {
-                text = text + "  ☎ " + astr;
-            }
-            v.setViewVisibility(ROW[i], View.VISIBLE);
-            v.setTextViewText(DAY[i], (isToday ? "▸ " : "") + d.optString("l", ""));
-            v.setTextViewText(TXT[i], text);
-            v.setInt(ROW[i], "setBackgroundColor", color(d.optString("c", "#F1F3F4"), 0xFFF1F3F4));
-            v.setTextColor(DAY[i], isToday ? 0xFF1A73E8 : 0xFF202124);
-            v.setTextColor(TXT[i], 0xFF202124);
         }
 
-        long updated = p.optLong("updated", 0);
-        v.setTextViewText(R.id.w_foot, updated > 0
-                ? c.getString(R.string.widget_updated) + " "
-                + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(updated))
-                : "");
+        LocalDate today = LocalDate.now();
+        LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        for (int i = 0; i < 7; i++) {
+            LocalDate date = monday.plusDays(i);
+            JSONObject d = byDate.get(date.toString());
+            boolean isToday = date.equals(today);
+
+            v.setTextViewText(DAYNAME[i], NAMES[i]);
+            v.setTextViewText(DAYNUM[i], String.valueOf(date.getDayOfMonth()));
+            v.setViewVisibility(BORDER[i], isToday ? View.VISIBLE : View.GONE);
+            if (isToday) {
+                v.setInt(BORDER[i], "setColorFilter", ACCENT);
+            }
+
+            int fill = NEUTRAL;
+            String label = "";
+            if (d != null) {
+                String kind = d.optString("k", "");
+                label = typeLabel(kind);
+                int base = color(d.optString("c", "#F1F3F4"), 0xFFF1F3F4);
+                fill = label.isEmpty() ? base : deepen(base);
+                if (!d.optString("a", "").isEmpty()) {
+                    label = label.isEmpty() ? "☎" : label + " ☎";
+                }
+            }
+            v.setInt(FILL[i], "setColorFilter", fill);
+            v.setTextViewText(TYPE[i], label);
+        }
         return v;
     }
 }

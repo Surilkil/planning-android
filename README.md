@@ -30,10 +30,20 @@ Toutes les versions et leurs notes : [page des versions](https://github.com/Suri
 ## Ajouter le widget « Ma semaine »
 
 1. Restez appuyé sur un espace vide de l'écran d'accueil, puis touchez « Widgets ».
-2. Cherchez « Planning » et déposez « Ma semaine » sur l'écran.
-3. Ouvrez l'application une fois : le widget affiche alors votre planning de la semaine en cours, avec les astreintes (☎) et le jour du jour repéré par ▸.
+2. Cherchez « Planning » et déposez « Ma semaine » sur l'écran. Étirez-le en largeur pour qu'il occupe toute la ligne.
+3. Ouvrez l'application une fois : le widget affiche alors votre semaine.
 
-Le widget se met à jour à chaque ouverture de l'application. Si vous n'ouvrez pas l'application de la semaine, il vous invite à l'ouvrir. Toucher le widget ouvre l'application.
+Le widget tient sur une seule ligne : sept blocs, du lundi au dimanche. Les journées travaillées sont en couleur plus soutenue, avec le type de journée en bas du bloc (Présent, Courte, Longue) ; les autres jours (congés, repos, jour férié…) gardent leur couleur pâle. Le jour d'aujourd'hui est entouré, et ☎ signale une astreinte. Un appui sur le widget ouvre l'application.
+
+Le widget se met à jour à chaque ouverture de l'application. Si vous n'avez pas ouvert l'application de la semaine, il vous invite à le faire.
+
+## Ajouter mon planning à l'agenda du téléphone
+
+Dans l'onglet Planning, vue « Semaine », touchez « Ajouter à mon calendrier » sous « Ma semaine ». Autorisez l'accès au calendrier la première fois. Vos journées travaillées, congés et astreintes de la semaine affichée sont ajoutés dans un calendrier « Planning » de votre agenda. Relancer l'ajout remplace les événements de cette semaine au lieu de les dupliquer.
+
+## Mode nuit
+
+Dans Réglages › Mon compte › Apparence, choisissez « Automatique » (suit le téléphone), « Clair » ou « Nuit ».
 
 ## Mettre à jour
 

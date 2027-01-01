@@ -1,11 +1,13 @@
 package app.web.planningleger.twa;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -34,9 +36,11 @@ public class MainActivity extends Activity {
     static final String HOME = "https://planningleger.web.app/";
     static final String HOST = "planningleger.web.app";
     private static final int REQ_FILE = 1001;
+    private static final int REQ_CAL = 1002;
 
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
+    private String pendingCalendarJson;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -44,9 +48,11 @@ public class MainActivity extends Activity {
         super.onCreate(state);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#F5F6FA"));
+        int bg = getResources().getColor(R.color.app_bg, getTheme());
+        root.setBackgroundColor(bg);
         root.setFitsSystemWindows(true);
         web = new WebView(this);
+        web.setBackgroundColor(bg);
         root.addView(web, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -162,6 +168,44 @@ public class MainActivity extends Activity {
         super.onActivityResult(request, result, data);
     }
 
+    private void startCalendarSync(String json) {
+        boolean granted = checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
+                && checkSelfPermission(Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED;
+        if (granted) {
+            runCalendarSync(json);
+        } else {
+            pendingCalendarJson = json;
+            requestPermissions(new String[]{Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR}, REQ_CAL);
+        }
+    }
+
+    private void runCalendarSync(final String json) {
+        new Thread(() -> {
+            try {
+                toast(CalendarHelper.sync(getApplicationContext(), json));
+            } catch (Exception e) {
+                toast("Ajout au calendrier impossible.");
+            }
+        }).start();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code != REQ_CAL) {
+            return;
+        }
+        String json = pendingCalendarJson;
+        pendingCalendarJson = null;
+        boolean ok = results.length == 2 && results[0] == PackageManager.PERMISSION_GRANTED
+                && results[1] == PackageManager.PERMISSION_GRANTED;
+        if (ok && json != null) {
+            runCalendarSync(json);
+        } else {
+            toast("Calendrier non autorisé : activez-le dans Paramètres › Applications › Planning › Autorisations.");
+        }
+    }
+
     private boolean isInternal(Uri u) {
         String scheme = u.getScheme();
         if ("https".equals(scheme) && HOST.equals(u.getHost())) {
@@ -270,6 +314,14 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 toast("Enregistrement du fichier impossible.");
             }
+        }
+
+        @JavascriptInterface
+        public void addToCalendar(final String json) {
+            if (json == null || json.length() > 200000) {
+                return;
+            }
+            runOnUiThread(() -> startCalendarSync(json));
         }
 
         @JavascriptInterface
