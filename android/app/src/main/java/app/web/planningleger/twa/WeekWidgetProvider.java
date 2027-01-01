@@ -15,8 +15,10 @@ import org.json.JSONObject;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /** Widget « Ma semaine » : une ligne de 7 blocs (lundi à dimanche) colorés selon le type de journée. */
@@ -92,6 +94,11 @@ public class WeekWidgetProvider extends AppWidgetProvider {
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         v.setOnClickPendingIntent(R.id.widget_root, pi);
 
+        LocalDate today = LocalDate.now();
+        LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH);
+        v.setTextViewText(R.id.w_banner, "Planning : semaine du " + fmt.format(monday) + " au " + fmt.format(monday.plusDays(6)));
+
         JSONObject p = WeekStore.current(c);
         if (p == null) {
             v.setViewVisibility(R.id.blocks, View.GONE);
@@ -110,8 +117,6 @@ public class WeekWidgetProvider extends AppWidgetProvider {
             }
         }
 
-        LocalDate today = LocalDate.now();
-        LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         for (int i = 0; i < 7; i++) {
             LocalDate date = monday.plusDays(i);
             JSONObject d = byDate.get(date.toString());

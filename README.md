@@ -33,13 +33,15 @@ Toutes les versions et leurs notes : [page des versions](https://github.com/Suri
 2. Cherchez « Planning » et déposez « Ma semaine » sur l'écran. Étirez-le en largeur pour qu'il occupe toute la ligne.
 3. Ouvrez l'application une fois : le widget affiche alors votre semaine.
 
-Le widget tient sur une seule ligne : sept blocs, du lundi au dimanche. Les journées travaillées sont en couleur plus soutenue, avec le type de journée en bas du bloc (Présent, Courte, Longue) ; les autres jours (congés, repos, jour férié…) gardent leur couleur pâle. Le jour d'aujourd'hui est entouré, et ☎ signale une astreinte. Un appui sur le widget ouvre l'application.
+Le widget tient sur une seule ligne : un bandeau « Planning : semaine du … au … » surmonte sept blocs, du lundi au dimanche. Les journées travaillées sont en couleur plus soutenue, avec le type de journée en bas du bloc (Présent, Courte, Longue) ; les autres jours (congés, repos, jour férié…) gardent leur couleur pâle. Le jour d'aujourd'hui est entouré, et ☎ signale une astreinte. Un appui sur le widget ouvre l'application.
 
 Le widget se met à jour à chaque ouverture de l'application. Si vous n'avez pas ouvert l'application de la semaine, il vous invite à le faire.
 
 ## Ajouter mon planning à l'agenda du téléphone
 
-Dans l'onglet Planning, vue « Semaine », touchez « Ajouter à mon calendrier » sous « Ma semaine ». Autorisez l'accès au calendrier la première fois. Vos journées travaillées, congés et astreintes de la semaine affichée sont ajoutés dans un calendrier « Planning » de votre agenda. Relancer l'ajout remplace les événements de cette semaine au lieu de les dupliquer.
+Sous le planning, touchez le bandeau « Ajouter mon planning à mon calendrier », puis confirmez. Autorisez l'accès au calendrier la première fois. Vos journées travaillées, congés et astreintes de la semaine affichée sont ajoutés dans un calendrier « Planning » de votre agenda. Relancer l'ajout remplace les événements de cette semaine au lieu de les dupliquer.
+
+Les couleurs des événements (Présent, Journée courte, Journée longue, Congés et absences, Astreinte) se choisissent dans Réglages › Mon compte › Couleurs dans le calendrier.
 
 ## Mode nuit
 
@@ -47,7 +49,7 @@ Dans Réglages › Mon compte › Apparence, choisissez « Automatique » (suit 
 
 ## Mettre à jour
 
-L'application vous propose elle-même la mise à jour quand une nouvelle version est publiée : touchez « Télécharger », puis ouvrez le fichier téléchargé et touchez « Installer ». Vous pouvez aussi télécharger la dernière version avec le lien ci-dessus. Il n'y a rien à désinstaller : vos réglages et votre connexion sont conservés.
+L'application vous prévient elle-même quand une nouvelle version est publiée, par une fenêtre à l'ouverture et par une notification (autorisez les notifications la première fois). Vous pouvez aussi lancer la recherche à la main dans Réglages › Mon compte › Application Android › « Rechercher une mise à jour ». Touchez « Télécharger », puis ouvrez le fichier téléchargé et touchez « Installer ». Vous pouvez aussi télécharger la dernière version avec le lien ci-dessus. Il n'y a rien à désinstaller : vos réglages et votre connexion sont conservés.
 
 ## iPhone et iPad
 

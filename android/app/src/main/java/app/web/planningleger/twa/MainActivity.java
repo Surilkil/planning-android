@@ -3,10 +3,14 @@ package app.web.planningleger.twa;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.job.JobInfo;
+import android.app.job.JobScheduler;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
@@ -37,6 +41,7 @@ public class MainActivity extends Activity {
     static final String HOST = "planningleger.web.app";
     private static final int REQ_FILE = 1001;
     private static final int REQ_CAL = 1002;
+    private static final int REQ_NOTIF = 1003;
 
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
@@ -90,6 +95,34 @@ public class MainActivity extends Activity {
             web.loadUrl(startUrl(getIntent()));
         }
         UpdateChecker.check(this);
+        scheduleUpdateJob();
+        askNotificationPermission();
+    }
+
+    private void scheduleUpdateJob() {
+        try {
+            JobScheduler js = (JobScheduler) getSystemService(Context.JOB_SCHEDULER_SERVICE);
+            if (js != null && js.getPendingJob(UpdateJobService.JOB_ID) == null) {
+                js.schedule(new JobInfo.Builder(UpdateJobService.JOB_ID, new ComponentName(this, UpdateJobService.class))
+                        .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                        .setPeriodic(12L * 3600L * 1000L)
+                        .setPersisted(true)
+                        .build());
+            }
+        } catch (Exception ignored) {
+            // la vérification au lancement reste active
+        }
+    }
+
+    private void askNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            SharedPreferences sp = getSharedPreferences("update", Context.MODE_PRIVATE);
+            if (!sp.getBoolean("askedNotif", false)) {
+                sp.edit().putBoolean("askedNotif", true).apply();
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+            }
+        }
     }
 
     static String versionName(Context c) {
@@ -322,6 +355,11 @@ public class MainActivity extends Activity {
                 return;
             }
             runOnUiThread(() -> startCalendarSync(json));
+        }
+
+        @JavascriptInterface
+        public void checkUpdate() {
+            runOnUiThread(() -> UpdateChecker.manualCheck(MainActivity.this));
         }
 
         @JavascriptInterface

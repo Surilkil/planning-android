@@ -5,6 +5,7 @@ import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
+import android.graphics.Color;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.provider.CalendarContract.Calendars;
@@ -86,6 +87,14 @@ final class CalendarHelper {
             v.put(Events.DTEND, e.getLong("end"));
             v.put(Events.EVENT_TIMEZONE, allDay ? "UTC" : tz);
             v.put(Events.ALL_DAY, allDay ? 1 : 0);
+            String color = e.optString("color", "");
+            if (!color.isEmpty()) {
+                try {
+                    v.put(Events.EVENT_COLOR, Color.parseColor(color));
+                } catch (IllegalArgumentException ignored) {
+                    // couleur invalide : couleur du calendrier par défaut
+                }
+            }
             String loc = e.optString("location", "");
             if (!loc.isEmpty()) {
                 v.put(Events.EVENT_LOCATION, loc);
