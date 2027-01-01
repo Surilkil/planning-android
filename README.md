@@ -49,6 +49,8 @@ Dans Réglages › Mon compte › Apparence, choisissez « Automatique » (suit 
 
 ## Mettre à jour
 
+**Passage à la version 1.3.0 :** l'application change d'identifiant (exigence de l'enregistrement Google) et s'installe donc à côté de l'ancienne. Téléchargez-la, ouvrez-la, reconnectez-vous et ajoutez de nouveau le widget, puis désinstallez l'ancienne application « Planning ». Vos données sont en ligne : rien n'est perdu.
+
 L'application vous prévient elle-même quand une nouvelle version est publiée, par une fenêtre à l'ouverture et par une notification (autorisez les notifications la première fois). Vous pouvez aussi lancer la recherche à la main dans Réglages › Mon compte › Application Android › « Rechercher une mise à jour ». Touchez « Télécharger », puis ouvrez le fichier téléchargé et touchez « Installer ». Vous pouvez aussi télécharger la dernière version avec le lien ci-dessus. Il n'y a rien à désinstaller : vos réglages et votre connexion sont conservés.
 
 ## iPhone et iPad

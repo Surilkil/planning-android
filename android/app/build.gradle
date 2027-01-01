@@ -2,8 +2,8 @@ plugins {
     id 'com.android.application'
 }
 
-def versionNameProp = (project.findProperty('appVersionName') ?: '1.2.0').toString()
-def versionCodeProp = (project.findProperty('appVersionCode') ?: '10200').toString().toInteger()
+def versionNameProp = (project.findProperty('appVersionName') ?: '1.3.0').toString()
+def versionCodeProp = (project.findProperty('appVersionCode') ?: '10300').toString().toInteger()
 def keystorePath = System.getenv('ANDROID_KEYSTORE_FILE')
 
 android {
@@ -11,7 +11,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = 'app.web.planningleger.twa'
+        applicationId = 'io.github.surilkil.planning'
         minSdk = 29
         targetSdk = 36
         versionCode = versionCodeProp
